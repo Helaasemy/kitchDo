@@ -21,6 +21,7 @@ import {
   notifyNewAssignees,
 } from '@/features/assignment';
 import { useAuth } from '@/features/auth';
+import { TutorialAnchor } from '@/features/onboarding/TutorialOverlay';
 import { usePlanPaywall } from '@/features/billing';
 import { isLibraryCopy } from '@/features/catalog';
 import { listKitchenMembers, type KitchenMember } from '@/features/membership';
@@ -347,14 +348,16 @@ export default function TemplateHubScreen() {
         </View>
 
         {detail ? (
-          <AssignedToCard
-            label={t().assignment.listLabel}
-            hint={t().assignment.listHint}
-            anyoneLabel={t().assignment.anyone}
-            member={members.find((m) => m.userId === detail.assigneeUserId) ?? null}
-            readOnly={!canAssign || assigning}
-            onPress={() => setPicker('list')}
-          />
+          <TutorialAnchor id="assign">
+            <AssignedToCard
+              label={t().assignment.listLabel}
+              hint={t().assignment.listHint}
+              anyoneLabel={t().assignment.anyone}
+              member={members.find((m) => m.userId === detail.assigneeUserId) ?? null}
+              readOnly={!canAssign || assigning}
+              onPress={() => setPicker('list')}
+            />
+          </TutorialAnchor>
         ) : null}
 
         <View style={{ gap: theme.space.md }}>

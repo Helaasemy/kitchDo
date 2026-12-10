@@ -1,10 +1,12 @@
 import { useCallback, useMemo, type ComponentProps } from 'react';
-import { View, type ColorValue } from 'react-native';
+import { Pressable, View, type ColorValue } from 'react-native';
 import { Tabs } from 'expo-router';
+import type { BottomTabBarButtonProps } from 'expo-router/tabs';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/design';
+import { TutorialAnchor } from '@/features/onboarding/TutorialOverlay';
 import { useT } from '@/i18n';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -33,6 +35,25 @@ function TabIcon({
         }}
       />
     </View>
+  );
+}
+
+function TutorialTabButton({
+  target,
+  ...props
+}: BottomTabBarButtonProps & { target: 'templatesTab' | 'todayTab' }) {
+  return (
+    <TutorialAnchor id={target} style={{ flex: 1 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ selected: Boolean(props['aria-selected']) }}
+        onPress={props.onPress}
+        onLongPress={props.onLongPress}
+        style={props.style}
+      >
+        {props.children}
+      </Pressable>
+    </TutorialAnchor>
   );
 }
 
@@ -104,7 +125,11 @@ export default function AppTabsLayout() {
     <Tabs screenOptions={screenOptions}>
       <Tabs.Screen
         name="today"
-        options={{ title: tabs.today, tabBarIcon: todayIcon }}
+        options={{
+          title: tabs.today,
+          tabBarIcon: todayIcon,
+          tabBarButton: (props) => <TutorialTabButton target="todayTab" {...props} />,
+        }}
       />
       <Tabs.Screen
         name="templates"
@@ -112,6 +137,9 @@ export default function AppTabsLayout() {
           title: tabs.templates,
           headerShown: false,
           tabBarIcon: templatesIcon,
+          tabBarButton: (props) => (
+            <TutorialTabButton target="templatesTab" {...props} />
+          ),
         }}
       />
       <Tabs.Screen

@@ -25,6 +25,15 @@ import {
 import { tryReadSupabaseConfig } from '@/lib/supabase';
 import { AUTH_CALLBACK_URL, getSupabase } from '@/lib/supabase/client';
 import { completeOnboarding } from '@/features/onboarding/api';
+import {
+  dismissForcedTutorial,
+  resetForcedTutorial,
+  shouldForceTutorial,
+} from '@/features/onboarding/debug';
+import {
+  isFirstRunComplete,
+  withLocalTutorialPending,
+} from '@/features/onboarding/phase';
 import { fetchProfile } from '@/features/kitchens/api';
 import {
   clearPendingJoinCode,
@@ -101,6 +110,7 @@ type AuthContextValue = {
     displayName: string;
     kitchenName: string;
   }) => Promise<{ error: string | null }>;
+  completeTutorial: () => Promise<void>;
   joinKitchenWithCode: (
     code: string,
     displayName?: string,
@@ -163,6 +173,9 @@ async function resolveOnboarding(userId: string): Promise<ResolveResult> {
       kitchenCount: kitchens.length,
     });
     if (profile && kitchen) {
+      const tutorialPending =
+        shouldForceTutorial() ||
+        withLocalTutorialPending({ kitchenId: kitchen.kitchenId }, local);
       const draft: OnboardingDraft = {
         completed,
         mode: kitchen.mode,
@@ -170,6 +183,8 @@ async function resolveOnboarding(userId: string): Promise<ResolveResult> {
         kitchenName: kitchen.name,
         kitchenId: kitchen.kitchenId,
         kitchenRevision: kitchen.revision,
+        tutorialPending,
+        tutorialItemId: tutorialPending ? local?.tutorialItemId : undefined,
       };
       await saveOnboardingState(userId, draft);
       return { draft, unknown: false, kitchens };
@@ -206,7 +221,9 @@ function onboardingEqual(
     a.displayName === b.displayName &&
     a.kitchenName === b.kitchenName &&
     a.kitchenId === b.kitchenId &&
-    a.kitchenRevision === b.kitchenRevision
+    a.kitchenRevision === b.kitchenRevision &&
+    a.tutorialPending === b.tutorialPending &&
+    a.tutorialItemId === b.tutorialItemId
   );
 }
 
@@ -293,8 +310,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRecoveryPending(true);
       } else if (event === 'SIGNED_OUT') {
         setRecoveryPending(false);
-      } else if (event === 'SIGNED_IN') {
-        /* keep recoveryPending if this SIGNED_IN is the recovery session */
+        resetForcedTutorial();
+      } else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+        resetForcedTutorial();
       }
 
       try {
@@ -400,7 +418,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ? 'unauthenticated'
         : offlineUnknown
           ? 'offline_unknown'
-          : onboarding?.completed
+          : isFirstRunComplete(onboarding)
             ? 'authenticated'
             : 'needs_onboarding';
 
@@ -591,6 +609,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         kitchenName: picked.name,
         kitchenId: picked.kitchenId,
         kitchenRevision: picked.revision,
+        tutorialPending: false,
+        tutorialItemId: undefined,
       };
       await saveOnboardingState(uid, next);
       setKitchens(nextKitchens);
@@ -680,12 +700,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const draft = await completeOnboarding({ userId: uid, ...input });
         const { draft: resolved, kitchens: nextKitchens } = await resolveOnboarding(uid);
         if (currentUserId.current !== uid) return { error: null };
-        const next = resolved?.completed ? resolved : draft;
+        const next: OnboardingDraft = {
+          ...(resolved?.completed ? resolved : draft),
+          tutorialPending: true,
+          tutorialItemId: undefined,
+        };
+        if (next.kitchenId) {
+          await hydrateLocalOnly(uid, next.kitchenId);
+        }
         await saveOnboardingState(uid, next);
         setKitchens(nextKitchens);
         applyDraft(uid, next);
         setOfflineUnknown(false);
-        if (next.kitchenId) await hydrateLocalOnly(uid, next.kitchenId);
         return { error: null };
       } catch (e) {
         return { error: errorMessage(e) || t().auth.onboardingFailed };
@@ -693,6 +719,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     [session?.user?.id, applyDraft],
   );
+
+  const completeTutorial = useCallback(async () => {
+    const uid = currentUserId.current;
+    if (!uid || !onboarding) return;
+    dismissForcedTutorial();
+    const next: OnboardingDraft = {
+      ...onboarding,
+      tutorialPending: false,
+      tutorialItemId: undefined,
+    };
+    await saveOnboardingState(uid, next);
+    applyDraft(uid, next);
+  }, [onboarding, applyDraft]);
 
   const configError = config.ok ? null : config.error.message;
   const membership =
@@ -725,6 +764,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       requestPasswordReset,
       updatePassword,
       finishOnboarding,
+      completeTutorial,
       joinKitchenWithCode,
       createAnotherKitchen,
       switchKitchen,
@@ -751,6 +791,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       requestPasswordReset,
       updatePassword,
       finishOnboarding,
+      completeTutorial,
       joinKitchenWithCode,
       createAnotherKitchen,
       switchKitchen,

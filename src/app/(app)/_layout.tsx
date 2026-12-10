@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Stack } from 'expo-router';
 
 import { useTheme } from '@/design';
+import { TutorialProvider } from '@/features/onboarding/TutorialOverlay';
 import { useT } from '@/i18n';
 
 export default function AppStackLayout() {
@@ -20,13 +21,15 @@ export default function AppStackLayout() {
   );
 
   return (
-    <Stack screenOptions={screenOptions}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="runs/[id]" options={{ title: t().runs.screenTitle }} />
-      <Stack.Screen name="settings" options={{ title: t().settings.title }} />
-      <Stack.Screen name="privacy" options={{ title: t().settings.privacy }} />
-      <Stack.Screen name="terms" options={{ title: t().settings.terms }} />
-      <Stack.Screen name="invite" options={{ title: t().invite.title }} />
-    </Stack>
+    <TutorialProvider>
+      <Stack screenOptions={screenOptions}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="runs/[id]" options={{ title: t().runs.screenTitle }} />
+        <Stack.Screen name="settings" options={{ title: t().settings.title }} />
+        <Stack.Screen name="privacy" options={{ title: t().settings.privacy }} />
+        <Stack.Screen name="terms" options={{ title: t().settings.terms }} />
+        <Stack.Screen name="invite" options={{ title: t().invite.title }} />
+      </Stack>
+    </TutorialProvider>
   );
 }

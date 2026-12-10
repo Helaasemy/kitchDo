@@ -40,6 +40,7 @@ export function RecurringGroupCard({
   onToggle,
   onBlock,
   memberNames,
+  guideItemId,
 }: {
   title: string;
   frequency: TaskFrequency;
@@ -49,6 +50,7 @@ export function RecurringGroupCard({
   onToggle: (task: RecurringTaskState) => void;
   onBlock?: (task: RecurringTaskState) => void;
   memberNames?: Record<string, string>;
+  guideItemId?: string | null;
 }) {
   const t = useT();
   const theme = useTheme();
@@ -167,6 +169,7 @@ export function RecurringGroupCard({
               accent={accent}
               grouped
               divider={index < tasks.length - 1}
+              guided={task.itemId === guideItemId}
               onToggle={() => onToggle(task)}
               onBlock={onBlock ? () => onBlock(task) : undefined}
               {...hold}

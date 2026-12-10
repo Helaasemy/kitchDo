@@ -149,8 +149,14 @@ function dateLine(tasks: RecurringTaskState[]): string {
 export default function TodayScreen() {
   const t = useT();
   const theme = useTheme();
-  const { kitchenMode, onboarding, user, kitchenId, canEditTemplates, refreshOnboarding } =
-    useAuth();
+  const {
+    kitchenMode,
+    onboarding,
+    user,
+    kitchenId,
+    canEditTemplates,
+    refreshOnboarding,
+  } = useAuth();
   const [switcherOpen, setSwitcherOpen] = useState(false);
   const userId = user?.id;
   const { refresh } = useSync();
@@ -271,8 +277,8 @@ export default function TodayScreen() {
           <EmptyState
             title={tone(kitchenMode, copy.emptyTitleHome, copy.emptyTitleBusiness)}
             body={tone(kitchenMode, copy.emptyBodyHome, copy.emptyBodyBusiness)}
-            actionLabel={copy.emptyAction}
-            onAction={() => router.replace('/(app)/(tabs)/templates')}
+            actionLabel={t().pip.askPip}
+            onAction={() => router.push('/(app)/(tabs)/templates/ask')}
           />
         ) : emptyMine && !recurring.error ? (
           <EmptyState title={copy.emptyMineTitle} body={copy.emptyMineBody} />

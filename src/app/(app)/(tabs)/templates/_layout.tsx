@@ -24,6 +24,7 @@ export default function TemplatesStackLayout() {
   return (
     <Stack screenOptions={screenOptions}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="ask" />
       <Stack.Screen name="new" />
       <Stack.Screen name="catalog/index" />
       <Stack.Screen name="catalog/group/[groupId]" />

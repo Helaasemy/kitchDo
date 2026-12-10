@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, Text, View } from 'react-native';
+import { Animated, Pressable, Text, View } from 'react-native';
 
 import { useTheme, type FrequencyColors } from '@/design';
 import { useT } from '@/i18n';
@@ -27,6 +27,7 @@ export function RecurringTaskRow({
   grouped = false,
   divider = false,
   trailing,
+  guided = false,
 }: {
   title: string;
   caption?: string | null;
@@ -48,10 +49,36 @@ export function RecurringTaskRow({
   grouped?: boolean;
   divider?: boolean;
   trailing?: ReactNode;
+  /** First-run overlay: pulse this row until the user ticks it. */
+  guided?: boolean;
 }) {
   const t = useT();
   const theme = useTheme();
   const copy = t().recurring;
+  const [pulse] = useState(() => new Animated.Value(1));
+
+  useEffect(() => {
+    if (!guided || theme.reduceMotion) {
+      pulse.setValue(1);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 0.5,
+          duration: 700,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 700,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [guided, theme.reduceMotion, pulse]);
   const runsCopy = t().runs;
   const tickable = Boolean(onToggle) && !disabled;
   const fill = accent?.base ?? theme.colors.primary;
@@ -69,9 +96,11 @@ export function RecurringTaskRow({
         paddingHorizontal: theme.space.xl - 4,
         backgroundColor: blocked
           ? theme.colors.alertTint
-          : grouped
-            ? 'transparent'
-            : theme.colors.card,
+          : guided
+            ? theme.colors.primaryTint
+            : grouped
+              ? 'transparent'
+              : theme.colors.card,
         ...(grouped
           ? {
               borderBottomWidth: divider ? 0.5 : 0,
@@ -80,8 +109,8 @@ export function RecurringTaskRow({
           : {
               borderRadius: theme.radii.xl,
               borderWidth: 0.5,
-              borderColor: theme.colors.border,
-              boxShadow: theme.shadows.soft,
+              borderColor: guided ? theme.colors.primary : theme.colors.border,
+              boxShadow: guided ? theme.shadows.raised : theme.shadows.soft,
             }),
       }}
     >
@@ -104,16 +133,21 @@ export function RecurringTaskRow({
         })}
       >
         {onToggle ? (
-          <View
+          <Animated.View
             style={{
               width: 26,
               height: 26,
               borderRadius: 13,
-              borderWidth: done && !blocked ? 0 : 1.5,
-              borderColor: blocked ? theme.colors.coral : theme.colors.borderStrong,
+              borderWidth: done && !blocked ? 0 : guided ? 2 : 1.5,
+              borderColor: blocked
+                ? theme.colors.coral
+                : guided
+                  ? theme.colors.primary
+                  : theme.colors.borderStrong,
               backgroundColor: done && !blocked ? fill : theme.colors.white,
               alignItems: 'center',
               justifyContent: 'center',
+              opacity: guided ? pulse : 1,
             }}
           >
             {done && !blocked ? (
@@ -121,7 +155,7 @@ export function RecurringTaskRow({
             ) : blocked ? (
               <Ionicons name="alert" size={14} color={theme.colors.coral} />
             ) : null}
-          </View>
+          </Animated.View>
         ) : (
           <Ionicons name="ellipse-outline" size={10} color={theme.colors.inkSubtle} />
         )}

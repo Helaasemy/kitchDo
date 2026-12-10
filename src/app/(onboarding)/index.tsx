@@ -6,6 +6,10 @@ import * as Haptics from 'expo-haptics';
 import { BackLink, Button, ErrorText, Screen, TextField, Wordmark } from '@/components/ui';
 import { useTheme } from '@/design';
 import { useAuth } from '@/features/auth';
+import {
+  onboardingPhase,
+  type OnboardingCreateStep,
+} from '@/features/onboarding/phase';
 import { getDeviceTimeZone } from '@/lib/dates';
 import { useT, type KitchenMode } from '@/i18n';
 
@@ -15,7 +19,7 @@ export default function OnboardingScreen() {
   const { finishOnboarding, user } = useAuth();
   const copy = t().onboarding;
   const [fork, setFork] = useState<'choose' | 'create'>('choose');
-  const [step, setStep] = useState<1 | 2>(1);
+  const [createStep, setCreateStep] = useState<OnboardingCreateStep>('type');
   const [mode, setMode] = useState<KitchenMode | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [placeName, setPlaceName] = useState('');
@@ -23,18 +27,20 @@ export default function OnboardingScreen() {
   const [loading, setLoading] = useState(false);
   const zone = useMemo(() => getDeviceTimeZone(), []);
 
+  const phase = onboardingPhase({ fork, createStep });
+
   const openCreate = () => {
     void Haptics.selectionAsync();
     setError(null);
     setFork('create');
-    setStep(1);
+    setCreateStep('type');
   };
 
   const backFromCreate = () => {
     void Haptics.selectionAsync();
     setError(null);
-    if (step === 2) {
-      setStep(1);
+    if (createStep === 'names') {
+      setCreateStep('type');
       return;
     }
     setFork('choose');
@@ -54,7 +60,7 @@ export default function OnboardingScreen() {
     }
     void Haptics.selectionAsync();
     setError(null);
-    setStep(2);
+    setCreateStep('names');
   };
 
   const onFinish = async () => {
@@ -82,13 +88,13 @@ export default function OnboardingScreen() {
   return (
     <Screen scroll>
       <View style={{ marginTop: theme.space.xl, gap: theme.space.xl }}>
-        {fork === 'create' ? (
-          <BackLink fallback="/(onboarding)" onPress={backFromCreate} />
-        ) : (
+        {phase === 'fork' ? (
           <Wordmark size="md" />
+        ) : (
+          <BackLink fallback="/(onboarding)" onPress={backFromCreate} />
         )}
 
-        {fork === 'choose' ? (
+        {phase === 'fork' ? (
           <View style={{ gap: theme.space.xl }}>
             <View style={{ gap: theme.space.sm }}>
               <Text
@@ -131,8 +137,12 @@ export default function OnboardingScreen() {
           </View>
         ) : (
           <View style={{ gap: theme.space.xl }}>
-            <StepDots current={step} total={2} label={copy.stepOf} />
-            {step === 1 ? (
+            <StepDots
+              current={createStep === 'names' ? 2 : 1}
+              total={2}
+              label={copy.stepOf}
+            />
+            {phase === 'type' ? (
               <View style={{ gap: theme.space.xl }}>
                 <View style={{ gap: theme.space.sm }}>
                   <Text

@@ -30,6 +30,10 @@ import {
   type ItemAssignment,
 } from '@/features/assignment';
 import { useAuth } from '@/features/auth';
+import {
+  TutorialAnchor,
+  useTutorialAdvance,
+} from '@/features/onboarding/TutorialOverlay';
 import { listKitchenMembers, type KitchenMember } from '@/features/membership';
 import { isListLimitError, usePlanPaywall } from '@/features/billing';
 import { useSync } from '@/lib/sync';
@@ -91,6 +95,7 @@ export default function TemplateBuilderScreen() {
   const { id } = useLocalSearchParams<{ id: string | string[] }>();
   const templateId = routeParam(id);
   const { kitchenId, user, canEditTemplates, isAdmin } = useAuth();
+  const advanceTutorial = useTutorialAdvance();
   const { paywall, openLists, guardPeople } = usePlanPaywall();
   const userId = user?.id;
   const { status: syncStatus } = useSync();
@@ -883,14 +888,16 @@ export default function TemplateBuilderScreen() {
         </ScrollView>
       </View>
 
-      <AssignedToCard
-        label={t().assignment.listLabel}
-        hint={t().assignment.listHint}
-        anyoneLabel={t().assignment.anyone}
-        member={members.find((m) => m.userId === listAssigneeUserId) ?? null}
-        readOnly={readOnly}
-        onPress={() => setPicker('list')}
-      />
+      <TutorialAnchor id="assign">
+        <AssignedToCard
+          label={t().assignment.listLabel}
+          hint={t().assignment.listHint}
+          anyoneLabel={t().assignment.anyone}
+          member={members.find((m) => m.userId === listAssigneeUserId) ?? null}
+          readOnly={readOnly}
+          onPress={() => setPicker('list')}
+        />
+      </TutorialAnchor>
 
       <View style={{ gap: theme.space.sm }}>
         <View
@@ -1026,11 +1033,16 @@ export default function TemplateBuilderScreen() {
               variant="secondary"
               onPress={() => setPasteOpen(true)}
             />
-            <Button
-              label={copy.addItem}
-              variant="ghost"
-              onPress={() => addItem(null)}
-            />
+            <TutorialAnchor id="addTask">
+              <Button
+                label={copy.addItem}
+                variant="ghost"
+                onPress={() => {
+                  addItem(null);
+                  advanceTutorial?.('addTask');
+                }}
+              />
+            </TutorialAnchor>
           </View>
         ) : null}
       </View>

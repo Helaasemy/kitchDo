@@ -13,6 +13,9 @@ export type OnboardingDraft = {
   kitchenName: string;
   kitchenId?: string;
   kitchenRevision?: number;
+  /** True until this device ticks the highlighted Today task or skips. */
+  tutorialPending?: boolean;
+  tutorialItemId?: string;
 };
 
 function storageKey(userId: string): string {

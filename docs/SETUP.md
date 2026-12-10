@@ -16,6 +16,10 @@ Copy `.env.example` → `.env` if needed. Required public keys:
 
 `SUPABASE_SERVICE_ROLE_KEY` is for agent/CLI only — never ship it in the app bundle.
 
+Ask Pip cloud (optional): set `OPENAI_API_KEY` (and optional `OPENAI_TRACKING_KEY`) as **Supabase Edge Function secrets** and in local `.env` for CLI. Never `EXPO_PUBLIC_`. Prefer catalog match and on-device (`expo-ai` / Apple Intelligence) when available; `gpt-4o-mini` via `ask-pip` is the paid fallback.
+
+On-device AI needs a **development or production build** (not Expo Go), Xcode 26.4+ to compile Apple’s adapter, and on device: iOS 26+ with Apple Intelligence enabled. Watch Metro logs for `[AskPip] resolved via catalog|apple|cloud|heuristic`.
+
 Public Sanity keys (template library):
 
 - `EXPO_PUBLIC_SANITY_PROJECT_ID` (`qxq0r1rb`)

@@ -26,6 +26,7 @@ import {
 } from '@/components/ui';
 import { useTheme } from '@/design';
 import { useAuth } from '@/features/auth';
+import { TutorialAnchor } from '@/features/onboarding/TutorialOverlay';
 import { usePlanPaywall } from '@/features/billing';
 import { forgetTemplateSource, useCatalog } from '@/features/catalog';
 import {
@@ -388,6 +389,11 @@ export default function TemplatesScreen() {
 
   const openCatalog = () => router.push('/(app)/(tabs)/templates/catalog');
 
+  const goAskPip = async () => {
+    if (!(await guardList(kitchenId))) return;
+    router.push('/(app)/(tabs)/templates/ask');
+  };
+
   const goNew = async () => {
     if (!(await guardList(kitchenId))) return;
     router.push('/(app)/(tabs)/templates/new');
@@ -419,11 +425,13 @@ export default function TemplatesScreen() {
             title={tone(kitchenMode, copy.titleHome, copy.titleBusiness)}
             right={
               canEditTemplates ? (
-                <IconButton
-                  name="add"
-                  accessibilityLabel={copy.emptyAction}
-                  onPress={() => void goNew()}
-                />
+                <TutorialAnchor id="createList">
+                  <IconButton
+                    name="add"
+                    accessibilityLabel={t().pip.askPip}
+                    onPress={() => void goAskPip()}
+                  />
+                </TutorialAnchor>
               ) : undefined
             }
           />
@@ -572,6 +580,10 @@ export default function TemplatesScreen() {
                 )}
                 actionLabel={copy.browseTemplates}
                 onAction={openCatalog}
+              />
+              <Button
+                label={t().pip.askPip}
+                onPress={() => void goAskPip()}
               />
               <Button
                 label={copy.emptyAction}

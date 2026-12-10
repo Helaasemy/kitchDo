@@ -14,7 +14,7 @@ export async function addPresetToTemplates(input: {
   userId: string;
   kitchenId: string;
   preset: CatalogPreset;
-}): Promise<{ templateId: string }> {
+}): Promise<{ templateId: string; firstItemId: string | null }> {
   const { userId, kitchenId, preset } = input;
   const templateId = newId();
   const sections: { id: string; title: string; sort_order: number }[] = [];
@@ -90,7 +90,7 @@ export async function addPresetToTemplates(input: {
     presetSignature(preset),
     new Date().toISOString(),
   );
-  return { templateId };
+  return { templateId, firstItemId: items[0]?.id ?? null };
 }
 
 /** An unedited copy of this preset, if one is still in the user's templates. */
