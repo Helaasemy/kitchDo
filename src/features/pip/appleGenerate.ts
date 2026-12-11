@@ -15,10 +15,16 @@ const draftSchema = schema.object({
   title: schema.string({
     description: 'Short checklist title when kind=draft; empty string when refuse.',
   }),
-  tasks: schema.array(schema.string({ description: 'One actionable checklist step.' }), {
-    minItems: 0,
-    maxItems: 15,
-  }),
+  tasks: schema.array(
+    schema.string({
+      description:
+        'One essential actionable step. Skip filler and nice-to-haves the user did not ask for.',
+    }),
+    {
+      minItems: 0,
+      maxItems: 10,
+    },
+  ),
   frequency: schema.enum(['daily', 'weekly', 'monthly', 'once'], {
     description: 'How often the list repeats. Use once when refuse.',
   }),
@@ -55,10 +61,10 @@ User asked: ${input.prompt}
 
 Only create a checklist if they want a reusable list of actionable tasks (packing, cleaning, opening/closing, prep, routines, SOPs, pasted steps).
 If they ask math, trivia, chat, jokes, definitions, coding help, or anything that is not a checklist job, set kind to refuse (empty title/tasks).
-When kind=draft: clear title and 5–15 short tasks. Prefer once for trips/events; daily/weekly/monthly when it repeats.`,
+When kind=draft: clear title and 4–8 short essential tasks (max 10). Only what is clearly needed — no filler, no generic tips, no padding. Prefer once for trips/events; daily/weekly/monthly when it repeats.`,
       {
         instructions:
-          'You only make practical checklists for KitchDo. Never invent a checklist for off-topic questions. Match the user’s language for draft titles/tasks.',
+          'You only make precise, practical checklists for KitchDo. Prefer fewer essential steps over long padded lists. Never invent a checklist for off-topic questions. Match the user’s language for draft titles/tasks.',
         schema: draftSchema,
         maximumRetries: 1,
       },
@@ -74,7 +80,7 @@ When kind=draft: clear title and 5–15 short tasks. Prefer once for trips/event
     const tasks = value.tasks
       .map((t) => t.replace(/^[-*•\d.)\s]+/, '').trim())
       .filter(Boolean)
-      .slice(0, 30);
+      .slice(0, 10);
     const frequency = value.frequency;
 
     if (!title || tasks.length < 2) {

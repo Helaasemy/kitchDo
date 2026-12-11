@@ -85,7 +85,9 @@ export async function cloudGenerate(input: {
     const draftHit = row as unknown as CloudDraftHit;
     const title = typeof draftHit.title === 'string' ? draftHit.title.trim() : '';
     const tasks = Array.isArray(draftHit.tasks)
-      ? draftHit.tasks.filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+      ? draftHit.tasks
+          .filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+          .slice(0, 10)
       : [];
     const frequency =
       draftHit.frequency === 'daily' ||

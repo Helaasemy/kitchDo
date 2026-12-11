@@ -112,7 +112,9 @@ Rules:
 - catalog only if the preset is a clear match; presetId must be from the list
 - draft ONLY when the user wants a reusable list of actionable tasks (packing, cleaning, opening/closing, prep, routines, SOPs, pasted steps)
 - refuse for math, trivia, chat, jokes, definitions, coding help, or anything that is not a checklist job — never invent a fake checklist
-- draft: 5–15 short actionable tasks, no numbering, no fluff
+- draft: 4–8 short actionable tasks (max 10). Only steps that are clearly needed for what the user asked — no filler, no generic tips, no nice-to-haves they did not imply
+- prefer fewer precise tasks over padding to hit a count
+- no numbering, no fluff wording
 - frequency once for one-off (travel, event); daily/weekly/monthly when repeating
 - language of title/tasks should match the user's prompt language`;
 
@@ -192,7 +194,7 @@ function normalize(value: unknown, catalog: CatalogItem[]): AiResult | null {
           .filter((t): t is string => typeof t === 'string')
           .map((t) => t.replace(/^[-*•\d.)\s]+/, '').trim())
           .filter(Boolean)
-          .slice(0, 30)
+          .slice(0, 10)
       : [];
     if (!title || tasks.length < 2) return null;
     return { kind: 'draft', title, tasks, frequency };
