@@ -5,7 +5,7 @@ export type LegalSection = {
   paragraphs: string[];
 };
 
-export const LEGAL_UPDATED = '13 November 2026';
+export const LEGAL_UPDATED = '11 December 2026';
 export const LEGAL_CONTACT = 'hamza93acimi@gmail.com';
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
@@ -21,9 +21,18 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     paragraphs: [
       'Account: your email address and a password stored by our auth provider. We also store the display name you choose.',
       'Kitchen data: kitchen name and type, checklists, tasks, notes, who is assigned, invite codes, and who is in the kitchen.',
+      'Ask Pip prompts: when you ask Pip to make a checklist, we process the text you type to turn it into a list. We do not use those prompts for ads or tracking.',
       'Notifications: if you allow them, a push token so we can ping you when someone assigns you a task. Scheduled reminders stay on your phone.',
       'Purchases: Apple handles payment. We (and RevenueCat) store whether a kitchen has an active Light or Pro subscription so the app can enforce list and people caps.',
       'Device: timezone for schedules, language, and light/dark appearance. The camera is used only if you scan a join-code QR; we do not keep photos.',
+    ],
+  },
+  {
+    title: 'Ask Pip and AI',
+    paragraphs: [
+      'Ask Pip prefers matching a ready-made catalog list, then on-device generation (such as Apple Intelligence) when your device supports it.',
+      'If on-device AI is unavailable, your prompt may be sent to OpenAI through our Supabase backend only to draft a checklist. That text is used for generating the list, not for advertising.',
+      'Pip only creates checklists. Off-topic questions are refused and are not turned into fake lists.',
     ],
   },
   {
@@ -36,20 +45,21 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     title: 'Why we use it',
     paragraphs: [
-      'To run your account and kitchens, sync checklists across devices, send assignment pings, show the right plan limits, and improve reliability of the service.',
+      'To run your account and kitchens, sync checklists across devices, generate lists from Ask Pip, send assignment pings, show the right plan limits, and improve reliability of the service.',
     ],
   },
   {
     title: 'Who else sees it',
     paragraphs: [
-      'Supabase hosts accounts and kitchen data. Expo delivers push notifications and app updates. RevenueCat reads Apple subscription status. Apple processes App Store payments.',
+      'Supabase hosts accounts and kitchen data and runs the Ask Pip cloud function. Expo delivers push notifications and app updates. RevenueCat reads Apple subscription status. Apple processes App Store payments. When cloud AI is used, OpenAI processes the prompt text to draft checklist tasks.',
       'People you invite into a kitchen can see that kitchen’s checklists and notes. They cannot see your other kitchens.',
     ],
   },
   {
     title: 'How long we keep it',
     paragraphs: [
-      'We keep it while your account exists. Delete your account in Settings to remove your KitchDo data and sign-in for this app. Backups stored only on a device stay on that device until you remove the app.',
+      'We keep account and kitchen data while your account exists. Delete your account in Settings to remove your KitchDo data and sign-in for this app. Backups stored only on a device stay on that device until you remove the app.',
+      'Ask Pip cloud prompts are processed to create a list; we do not keep them as a marketing profile.',
     ],
   },
   {
